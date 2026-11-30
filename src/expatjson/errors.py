@@ -7,7 +7,8 @@ from xml.parsers import expat
 
 __all__ = [
     "ExpatJsonError", "XMLSyntaxError", "EncodingError", "SizeLimitError", "DepthLimitError",
-    "ForbiddenXMLError", "InputTypeError", "CompressionError", "FileReadError", "set_language",
+    "ForbiddenXMLError", "InputTypeError", "CompressionError", "FileReadError", "BackendUnavailableError",
+    "set_language",
 ]
 
 _LANGUAGES = ("en", "ja")
@@ -69,6 +70,9 @@ MESSAGES: Dict[str, Tuple[str, str, str, str]] = {
                     "圧縮データの全体を受け取れたか確かめてください。"),
     "file": ("The file could not be read", "ファイルを読み込めません",
              "Check the path and the permissions.", "ファイルの場所と権限を確かめてください。"),
+    "backend": ("The native accelerator is not available", "高速版（ネイティブ）が使えません",
+                "Install a prebuilt wheel or a C++ compiler and reinstall, or use backend='auto'.",
+                "ビルド済みの wheel か C++ コンパイラを入れて入れ直すか、backend='auto' を使ってください。"),
     "internal": ("The XML parser failed", "XML の解析に失敗しました",
                  "Please report this with a minimal example.", "最小の再現例を添えて報告してください。"),
 }
@@ -189,3 +193,8 @@ class CompressionError(ExpatJsonError):
 class FileReadError(ExpatJsonError, OSError):
     """The file could not be read."""
     default_code = "file"
+
+
+class BackendUnavailableError(ExpatJsonError, ImportError):
+    """``backend="native"`` was requested but the native module is not installed."""
+    default_code = "backend"

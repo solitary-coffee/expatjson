@@ -159,6 +159,23 @@ class ErrorTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             xj.parse("<a/>", backend="other")
 
+    def test_forced_backend(self):
+        self.assertEqual(xj.parse("<a>1</a>", backend="python"), {"a": "1"})
+        saved = xj._native
+        xj._native = None
+        try:
+            with self.assertRaises(xj.BackendUnavailableError) as caught:
+                xj.parse("<a/>", backend="native")
+            self.assertIsInstance(caught.exception, ImportError)
+            self.assertEqual(caught.exception.code, "backend")
+            self.assertEqual(xj.parse("<a/>"), {"a": None})
+        finally:
+            xj._native = saved
+        done = subprocess.run([sys.executable, "-m", "expatjson", "-", "--backend", "python", "--max-depth", "1",
+                               "--lang", "en"], input=b"<a><b/></a>", capture_output=True)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn(b"deeper", done.stderr)
+
     def test_language(self):
         with self.assertRaises(xj.ExpatJsonError) as caught:
             xj.parse("<a>")

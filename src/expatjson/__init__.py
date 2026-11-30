@@ -17,7 +17,7 @@ import zlib
 from typing import Any, Dict, Optional, Union
 
 from . import _pure
-from .errors import (CompressionError, DepthLimitError, EncodingError, ExpatJsonError, FileReadError,
+from .errors import (BackendUnavailableError, CompressionError, DepthLimitError, EncodingError, ExpatJsonError, FileReadError,
                      ForbiddenXMLError, InputTypeError, SizeLimitError, XMLSyntaxError, code_for_expat,
                      set_language)
 
@@ -26,7 +26,8 @@ __author__ = "孤独のコーヒー"
 __all__ = [
     "parse", "parse_file", "parse_gzip", "parse_gzip_base64", "to_json", "backend", "as_list", "get_path",
     "set_language", "ExpatJsonError", "XMLSyntaxError", "EncodingError", "SizeLimitError", "DepthLimitError",
-    "ForbiddenXMLError", "InputTypeError", "CompressionError", "FileReadError", "DEFAULT_MAX_SIZE",
+    "ForbiddenXMLError", "InputTypeError", "CompressionError", "FileReadError", "BackendUnavailableError",
+    "DEFAULT_MAX_SIZE",
     "DEFAULT_MAX_DEPTH", "__version__",
 ]
 
@@ -115,7 +116,8 @@ def parse(xml: XMLInput, *, max_size: int = DEFAULT_MAX_SIZE, max_depth: int = D
         xml: the document as ``str`` or bytes-like object.
         max_size: maximum size in bytes.
         max_depth: maximum element nesting.
-        backend: ``"auto"``, ``"native"`` or ``"python"``.
+        backend: ``"auto"`` (native if available), ``"native"`` (force the native module; raises
+            BackendUnavailableError when it is missing) or ``"python"`` (force pure Python).
 
     Raises:
         ExpatJsonError: (a ``ValueError``) on invalid, too large, too deep or forbidden input.
@@ -123,7 +125,7 @@ def parse(xml: XMLInput, *, max_size: int = DEFAULT_MAX_SIZE, max_depth: int = D
     if backend not in ("auto", "native", "python"):
         raise ValueError("backend must be 'auto', 'native' or 'python'")
     if backend == "native" and _native is None:
-        raise ImportError("the native module of expatjson is not available on this installation")
+        raise BackendUnavailableError()
     utf8 = isinstance(xml, str)
     if utf8:
         if len(xml) > max_size:      # every character is at least one byte

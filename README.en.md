@@ -18,24 +18,37 @@ pip install expatjson
 ## Contents
 
 - [Features](#features)
+- [Performance](#performance)
 - [Installation](#installation)
 - [Quick start](#quick-start)
 - [Usage](#usage)
+- [Choosing the parser](#choosing-the-parser)
 - [Conversion rules](#conversion-rules)
+- [Single value or list](#single-value-or-list)
 - [Error handling](#error-handling)
 - [API reference](#api-reference)
-- [Performance](#performance)
 - [Contributing](#contributing)
 - [Contact](#contact)
 - [License](#license)
 
 ## Features
 
-- 🚀 **Fast**: the native accelerator is used automatically.
-- 📦 **No dependencies**: only the standard library's Expat. The pure Python parser gives the same results.
-- 🛡️ **Safe by default**: DTDs and entity declarations are rejected; size and depth are limited.
-- 🧭 **Helpful errors**: line, column, error code and a hint, in Japanese (default) or English.
-- 🔁 **Familiar shape**: attributes are `@name`, text is `#text`, repeated elements become lists.
+- **Fast**: the native accelerator is used automatically.
+- **No dependencies**: only the standard library's Expat. The pure Python parser gives the same results.
+- **Safe by default**: DTDs and entity declarations are rejected; size and depth are limited.
+- **Helpful errors**: line, column, error code and a hint, in Japanese (default) or English.
+- **Familiar shape**: attributes are `@name`, text is `#text`, repeated elements become lists.
+
+## Performance
+
+Measured on Windows 10, Python 3.11 (generated documents, median of 7 runs). Results depend on documents and
+platform; run `python bench/bench.py`.
+
+| Parser | 1.5 KiB | 149 KiB | 3 MiB |
+|---|---:|---:|---:|
+| **expatjson (native)** | **0.18 ms** | **11.2 ms** | **264 ms** |
+| expatjson (Python) | 0.30 ms | 27.3 ms | 480 ms |
+| xmltodict 1.0.4 | 0.57 ms | 53.2 ms | 1064 ms |
 
 ## Installation
 
@@ -121,6 +134,31 @@ expatjson data.xml --indent 2 -o data.json
 cat data.xml | python -m expatjson - --lang en
 ```
 
+## Choosing the parser
+
+The `backend` argument selects the parser. It also works with `to_json`, `parse_file` and `parse_gzip`.
+
+| Value | Behaviour | Use it when |
+|---|---|---|
+| `backend="auto"` (default) | native if available, otherwise Python | normal use |
+| `backend="native"` | **force the native module**; raises `BackendUnavailableError` if missing | speed is required and a silent fallback is not acceptable |
+| `backend="python"` | **force pure Python** | comparing behaviour, troubleshooting |
+
+```python
+doc = expatjson.parse("<a>1</a>", backend="python")
+
+try:
+    doc = expatjson.parse("<a>1</a>", backend="native")
+except expatjson.BackendUnavailableError as error:
+    print(error, error.hint())
+```
+
+```bash
+expatjson data.xml --backend native              # force the native module
+expatjson data.xml --backend python              # force pure Python
+EXPATJSON_BACKEND=python python your_app.py      # never load the native module
+```
+
 ## Conversion rules
 
 | XML | Result |
@@ -129,6 +167,7 @@ cat data.xml | python -m expatjson - --lang en
 | `<a>text</a>` | `{"a": "text"}` |
 | `<a x="1"/>` | `{"a": {"@x": "1"}}` |
 | `<a x="1">text</a>` | `{"a": {"@x": "1", "#text": "text"}}` |
+| `<a><b>1</b></a>` | `{"a": {"b": "1"}}` |
 | `<a><b>1</b><b>2</b></a>` | `{"a": {"b": ["1", "2"]}}` |
 
 - All values are strings; nothing is converted to numbers or booleans.
@@ -136,38 +175,167 @@ cat data.xml | python -m expatjson - --lang en
 - Namespace prefixes are kept as written.
 - The order between text and child elements is not kept.
 
+## Single value or list
+
+**One element of a name under a parent gives a single value; two or more give a list.** The shape therefore
+depends on the number of elements.
+
+```python
+print(expatjson.parse("<list><item>A</item></list>"))
+# {'list': {'item': 'A'}}                       one -> string
+
+print(expatjson.parse("<list><item>A</item><item>B</item></list>"))
+# {'list': {'item': ['A', 'B']}}                two or more -> list
+
+print(expatjson.parse("<list/>"))
+# {'list': None}                                none -> the element is absent
+```
+
+The same applies to elements with attributes.
+
+```python
+print(expatjson.parse('<list><item id="1">A</item></list>'))
+# {'list': {'item': {'@id': '1', '#text': 'A'}}}
+
+print(expatjson.parse('<list><item id="1">A</item><item id="2">B</item></list>'))
+# {'list': {'item': [{'@id': '1', '#text': 'A'}, {'@id': '2', '#text': 'B'}]}}
+```
+
+Elements of the same name are collected into one list even when other elements come between them.
+
+```python
+print(expatjson.parse("<r><a>1</a><b>x</b><a>2</a></r>"))
+# {'r': {'a': ['1', '2'], 'b': 'x'}}
+```
+
+### Handle any number the same way
+
+`as_list` gives a list for none, one or many. `get_path` never raises `KeyError`.
+
+```python
+for xml in ("<list/>", "<list><item>A</item></list>", "<list><item>A</item><item>B</item></list>"):
+    doc = expatjson.parse(xml)
+    print(expatjson.as_list(expatjson.get_path(doc, "list", "item")))
+# []
+# ['A']
+# ['A', 'B']
+```
+
 ## Error handling
 
-Every error is an `ExpatJsonError`, which is also a `ValueError`.
+Every parsing failure is an `ExpatJsonError`, which is also a `ValueError`.
+
+### Hierarchy
+
+```text
+ValueError
+└── ExpatJsonError
+    ├── XMLSyntaxError
+    │   └── EncodingError
+    ├── SizeLimitError
+    ├── DepthLimitError
+    ├── ForbiddenXMLError
+    ├── InputTypeError            (also TypeError)
+    ├── CompressionError
+    ├── FileReadError             (also OSError)
+    └── BackendUnavailableError   (also ImportError)
+```
+
+Invalid arguments (`backend="x"`, `max_depth=0`, `set_language("x")`) raise a plain `ValueError`.
+
+### Handle causes separately
+
+Put the more specific classes first.
 
 ```python
 expatjson.set_language("en")
+
+def load(data):
+    try:
+        return expatjson.parse(data)
+    except expatjson.EncodingError as error:
+        print("encoding:", error)
+    except expatjson.XMLSyntaxError as error:
+        print("not well-formed:", error.code, error.line, error.column)
+    except (expatjson.SizeLimitError, expatjson.DepthLimitError) as error:
+        print("limit:", error)
+    except expatjson.ForbiddenXMLError as error:
+        print("forbidden:", error)
+    except expatjson.ExpatJsonError as error:
+        print("other:", error, error.hint())
+    return None
+
+load("<a><b></a>")
+load("<!DOCTYPE a><a/>")
+```
+
+### Information on an error
+
+```python
 try:
     expatjson.parse("<a>\n  <b></c>\n</a>")
 except expatjson.ExpatJsonError as error:
-    print(error)            # Mismatched tag at line 2, column ...
+    print(error)              # Mismatched tag at line 2, column 8
     print(error.hint())
-    print(error.code)       # mismatched_tag
-    print(error.line, error.column, error.byte_offset)
-    print(error.to_dict())  # contains no document content
-    print(error.snippet)    # short excerpt around the position
+    print(error.code)         # mismatched_tag
+    print(error.line)         # 2
+    print(error.column)       # 8
+    print(error.byte_offset)  # 11
+    print(error.snippet)
+    print(error.message("ja"))
+    print(error.to_dict())
 ```
 
-Messages are Japanese by default; use `set_language("en")`, `EXPATJSON_LANG=en` or `--lang en`.
+| Attribute / method | Meaning |
+|---|---|
+| `code` | stable short name; use it in conditions (message texts may change) |
+| `line` / `column` | 1-based position, or `None` |
+| `byte_offset` | 0-based offset in the parsed bytes, or `None` |
+| `snippet` | excerpt around the position (up to 60 bytes), or `None` |
+| `detail` | extra information (limit, encoding name, type name) |
+| `message(lang)` | description with position, `"ja"` or `"en"` |
+| `hint(lang)` | how to fix it |
+| `to_dict(lang, include_snippet=False)` | `dict` for logs and API responses |
 
-| Exception | `code` | Cause |
-|---|---|---|
-| `XMLSyntaxError` | `empty` `syntax` `mismatched_tag` `unclosed` `duplicate_attribute` `undefined_entity` `junk_after_document` `invalid_character` `misplaced_declaration` | Not well-formed |
-| `EncodingError` | `encoding` | Unknown or wrong encoding |
-| `SizeLimitError` | `size` | Larger than `max_size` (default 20 MiB) |
-| `DepthLimitError` | `depth` | Deeper than `max_depth` (default 200) |
-| `ForbiddenXMLError` | `forbidden` | DOCTYPE or entity declaration |
-| `InputTypeError` (also `TypeError`) | `input_type` | Not `str` or bytes |
-| `CompressionError` | `compression` | Broken gzip or Base64 |
-| `FileReadError` (also `OSError`) | `file` | The file cannot be read |
+### Error codes
 
-The native and Python parsers may use different Expat versions. For unusual malformed input the reported
-code or column can differ slightly.
+| `code` | Exception | Example | Fix |
+|---|---|---|---|
+| `empty` | `XMLSyntaxError` | empty string | pass the whole document |
+| `unclosed` | `XMLSyntaxError` | `<a>` | check that all data was read |
+| `mismatched_tag` | `XMLSyntaxError` | `<a><b></a></b>` | close in reverse order |
+| `duplicate_attribute` | `XMLSyntaxError` | `<a x="1" x="2"/>` | keep one |
+| `undefined_entity` | `XMLSyntaxError` | `<a>&nbsp;</a>` | use predefined or numeric references |
+| `junk_after_document` | `XMLSyntaxError` | `<a/><b/>` | one root element |
+| `invalid_character` | `XMLSyntaxError` | control or NUL characters | remove them |
+| `misplaced_declaration` | `XMLSyntaxError` | space before `<?xml` | remove it |
+| `syntax` | `XMLSyntaxError` | other mistakes | check `<`, `&` and quotes |
+| `encoding` | `EncodingError` | unknown encoding name | use UTF-8 or pass `str` |
+| `size` | `SizeLimitError` | larger than `max_size` | raise only for trusted input |
+| `depth` | `DepthLimitError` | deeper than `max_depth` | raise only for trusted input |
+| `forbidden` | `ForbiddenXMLError` | `<!DOCTYPE …>` | remove the DTD (cannot be enabled) |
+| `input_type` | `InputTypeError` | `parse(None)` | pass `str` or bytes |
+| `compression` | `CompressionError` | broken gzip or Base64 | check the payload |
+| `file` | `FileReadError` | missing file | check path and permissions |
+| `backend` | `BackendUnavailableError` | `backend="native"` without the module | reinstall or use `"auto"` |
+
+### Logging
+
+`str(error)` and `to_dict()` contain no document content. `snippet` does, so do not log it for sensitive data.
+
+```python
+import json
+import logging
+
+try:
+    expatjson.parse("<a>")
+except expatjson.ExpatJsonError as error:
+    logging.warning(json.dumps(error.to_dict(), ensure_ascii=False))
+```
+
+Messages are Japanese by default; use `set_language("en")`, `EXPATJSON_LANG=en` or `--lang en`. The native and
+Python parsers may use different Expat versions, so for unusual malformed input the code or column can differ
+slightly.
 
 ## API reference
 
@@ -183,23 +351,14 @@ code or column can differ slightly.
 | `get_path(doc, *keys, default=None)` | walk nested results safely |
 | `set_language("ja" / "en")` | language of error messages |
 
+`max_size` (default 20 MiB), `max_depth` (default 200) and `backend` work with every converting function.
+
 | Environment variable | Effect |
 |---|---|
 | `EXPATJSON_BACKEND=python` | do not load the native module |
 | `EXPATJSON_LANG=en` | English error messages |
 | `EXPATJSON_PURE=1` | build without the native module |
 | `EXPATJSON_REQUIRE_NATIVE=1` | fail the build if the native module cannot be built |
-
-## Performance
-
-Measured on Windows 10, Python 3.11 (generated documents, median of 7 runs, other work running on the same
-PC). Results depend on documents and platform; run `python bench/bench.py`.
-
-| Parser | 1.5 KiB | 149 KiB | 3 MiB |
-|---|---:|---:|---:|
-| **expatjson (native)** | **0.18 ms** | **11.2 ms** | **264 ms** |
-| expatjson (Python) | 0.30 ms | 27.3 ms | 480 ms |
-| xmltodict 1.0.4 | 0.57 ms | 53.2 ms | 1064 ms |
 
 ## Contributing
 
