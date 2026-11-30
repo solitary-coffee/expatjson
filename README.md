@@ -1,24 +1,49 @@
 # expatjson
 
-[English README](README.en.md)
+[![PyPI](https://img.shields.io/pypi/v/expatjson.svg)](https://pypi.org/project/expatjson/)
+[![Python](https://img.shields.io/pypi/pyversions/expatjson.svg)](https://pypi.org/project/expatjson/)
+[![Wheel](https://img.shields.io/pypi/wheel/expatjson.svg)](https://pypi.org/project/expatjson/#files)
+[![CI](https://github.com/solitary-coffee/expatjson/actions/workflows/ci.yml/badge.svg)](https://github.com/solitary-coffee/expatjson/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/solitary-coffee/expatjson/blob/main/LICENSE)
 
-XML を Python の `dict` や JSON に変換します。速く、初期設定で安全で、**Python があれば動きます**。
+**XML を Python の `dict` / JSON に変換する、速くて安全なライブラリです。**
+追加の依存はなく、ビルド済みの高速版（C++）が入るので、コンパイラは要りません。
 
-- 追加の部品は不要です。標準ライブラリの Expat を使います。
-- ビルド済みの wheel には高速版（ネイティブ）が入っていて、自動で使います。コンパイラは要りません。
-  高速版がない環境では Python 版が動き、同じ結果になります。
-- DOCTYPE と実体の宣言は拒否します。大きさと入れ子の深さに上限があります。
-- エラーには、行・列・エラーコード・直し方が付きます。日本語と英語を選べます。
+日本語 | [English](https://github.com/solitary-coffee/expatjson/blob/main/README.en.md)
 
-## 入れ方
+```bash
+pip install expatjson
+```
 
-| 方法 | コマンド | 高速版 |
-|---|---|---|
-| [Releases](https://github.com/solitary-coffee/expatjson/releases) の wheel | `pip install ダウンロードした.whl` | 入っています。ほかに何も要りません |
-| GitHub から | `pip install git+https://github.com/solitary-coffee/expatjson.git` | C++ コンパイラがあれば作ります。なければ Python 版です |
-| PyPI から（公開後） | `pip install expatjson` | 下の環境では入っています |
+## 目次
 
-### ビルド済みの高速版が使える環境
+- [特長](#特長)
+- [インストール](#インストール)
+- [クイックスタート](#クイックスタート)
+- [使い方](#使い方)
+- [変換の規則](#変換の規則)
+- [エラー処理](#エラー処理)
+- [API リファレンス](#api-リファレンス)
+- [パフォーマンス](#パフォーマンス)
+- [開発に参加する](#開発に参加する)
+- [お問い合わせ](#お問い合わせ)
+- [ライセンス](#ライセンス)
+
+## 特長
+
+- 🚀 **速い**：ネイティブの高速版を自動で使います。
+- 📦 **依存なし**：標準ライブラリの Expat だけで動きます。高速版がない環境でも同じ結果になります。
+- 🛡️ **初期設定で安全**：DTD と実体の宣言を拒否し、大きさと入れ子の深さに上限があります。
+- 🧭 **分かりやすいエラー**：行・列・エラーコード・直し方を、日本語（初期設定）か英語で表示します。
+- 🔁 **なじみのある形**：属性は `@名前`、テキストは `#text`、同じ要素の繰り返しはリストになります。
+
+## インストール
+
+```bash
+pip install expatjson
+```
+
+Python 3.9 以降に対応しています。次の環境では、ビルド済みの高速版が自動で入ります。
 
 | OS | CPU | Python |
 |---|---|---|
@@ -26,19 +51,16 @@ XML を Python の `dict` や JSON に変換します。速く、初期設定で
 | Linux（glibc・musl） | x86-64、ARM64 | 3.9〜3.14 |
 | macOS | Intel、Apple シリコン | 3.9〜3.14 |
 
-wheel は [Wheels の CI](https://github.com/solitary-coffee/expatjson/actions/workflows/wheels.yml) で作って試験します。配布している正確な
-ファイルは、各リリースを確認してください。ほかの環境では、自動で Python 版を使います。
+高速版が使われているかを確認します。
 
-### 高速版を使えるようにする手順
+```bash
+python -c "import expatjson; print(expatjson.backend())"   # native なら高速版
+```
 
-1. 環境を調べる：`python -c "import platform,sys; print(sys.version, platform.system(), platform.machine())"`
-2. 合う wheel をダウンロードする。ファイル名に Python の版（`cp312`）と環境（`win_amd64`、
-   `manylinux..._x86_64`、`macosx_..._arm64`）が入っています。
-3. `python -m pip install ./expatjson-<版>-<環境>.whl`
-4. 確認する：`python -c "import expatjson; print(expatjson.backend())"` が `native` なら高速版です。
+<details>
+<summary><code>python</code> と表示される場合（高速版を自分で作る）</summary>
 
-`python` と表示された場合は、合うビルド済み版がありません。自分で作る場合は、C++ コンパイラを入れてから
-入れ直します。
+上の表にない環境では、Python 版で動きます。高速版を作るには、C++ コンパイラを入れてから入れ直します。
 
 | OS | コンパイラ |
 |---|---|
@@ -47,67 +69,104 @@ wheel は [Wheels の CI](https://github.com/solitary-coffee/expatjson/actions/w
 | Fedora / RHEL | `sudo dnf install gcc-c++ python3-devel` |
 | macOS | `xcode-select --install` |
 
-```
-EXPATJSON_REQUIRE_NATIVE=1 pip install --no-cache-dir --force-reinstall git+https://github.com/solitary-coffee/expatjson.git
+```bash
+EXPATJSON_REQUIRE_NATIVE=1 pip install --no-cache-dir --force-reinstall --no-binary expatjson expatjson
 ```
 
-（PowerShell では、`pip install` の前に `$env:EXPATJSON_REQUIRE_NATIVE="1"` を実行します。）この指定があると、
-作れない場合は黙って Python 版にせず、コンパイラのエラーを表示して失敗します。
+PowerShell では、先に `$env:EXPATJSON_REQUIRE_NATIVE="1"` を実行します。この指定があると、作れない場合は
+黙って Python 版にせず、コンパイラのエラーを表示して失敗します。
 
-## 使い方
+</details>
+
+<details>
+<summary>PyPI を使わずに入れる</summary>
+
+```bash
+# GitHub の最新版（コンパイラがなければ Python 版）
+pip install git+https://github.com/solitary-coffee/expatjson.git
+
+# ダウンロードした wheel
+pip install ./expatjson-<版>-<環境>.whl
+```
+
+</details>
+
+## クイックスタート
 
 ```python
 import expatjson
 
 doc = expatjson.parse('<book id="1"><title>珈琲</title><tag>a</tag><tag>b</tag></book>')
+print(doc)
 # {'book': {'@id': '1', 'title': '珈琲', 'tag': ['a', 'b']}}
 
-expatjson.to_json("<a><b>1</b></a>")          # '{"a":{"b":"1"}}'
-expatjson.parse_file("data.xml")
-expatjson.parse_gzip(payload)
-expatjson.as_list(expatjson.get_path(doc, "book", "tag"))
-expatjson.backend()                            # 'native' か 'python'
+print(expatjson.to_json('<a><b>1</b></a>'))
+# {"a":{"b":"1"}}
 ```
 
-コマンドライン:
+## 使い方
 
-```
-python -m expatjson data.xml --indent 2 -o data.json
+```python
+# ファイル、gzip、Base64 + gzip
+doc = expatjson.parse_file("data.xml")
+doc = expatjson.parse_gzip(payload)
+doc = expatjson.parse_gzip_base64(text)
+
+# 上限を変える（信頼できる入力だけ）
+doc = expatjson.parse(xml, max_size=50 * 1024 * 1024, max_depth=500)
+
+# 要素が 1 つでも複数でも、同じ書き方で扱う
+for tag in expatjson.as_list(expatjson.get_path(doc, "book", "tag")):
+    print(tag)
+
+# 整形した JSON
+print(expatjson.to_json(xml, indent=2))
 ```
 
-## 結果の形
+コマンドラインでも使えます。
+
+```bash
+expatjson data.xml --indent 2 -o data.json
+cat data.xml | python -m expatjson -
+```
+
+## 変換の規則
 
 | XML | 結果 |
 |---|---|
 | `<a/>` | `{"a": None}` |
 | `<a>text</a>` | `{"a": "text"}` |
+| `<a x="1"/>` | `{"a": {"@x": "1"}}` |
 | `<a x="1">text</a>` | `{"a": {"@x": "1", "#text": "text"}}` |
 | `<a><b>1</b><b>2</b></a>` | `{"a": {"b": ["1", "2"]}}` |
 
-値はすべて文字列です。前後の空白は取り除きます。コメントと処理命令は読み飛ばします。名前空間の接頭辞は
-書かれたとおりに残します。文字と子要素の前後の順序は残りません。
+- 値はすべて文字列です。数値や真偽値への変換はしません。
+- 前後の空白は取り除きます。コメントと処理命令は読み飛ばします。
+- 名前空間の接頭辞は、書かれたとおりに残します。
+- テキストと子要素の前後の順序は残りません。
 
-## エラー
+## エラー処理
 
-すべて `ExpatJsonError` で、`ValueError` としても捕まえられます。
-
-エラーの説明は日本語が初期設定です。英語にするには、`expatjson.set_language("en")` か環境変数
-`EXPATJSON_LANG=en` を使います。
+すべてのエラーは `ExpatJsonError` で、`ValueError` としても捕まえられます。
 
 ```python
 try:
     expatjson.parse("<a>\n  <b></c>\n</a>")
 except expatjson.ExpatJsonError as error:
-    print(error)           # 開始タグと終了タグが一致しません（2 行 … 文字目）
-    print(error.hint())
-    error.code             # 'mismatched_tag'
-    error.to_dict()        # 文書の中身を含まないので、そのまま記録できます
-    error.snippet          # 位置の前後の短い抜粋
+    print(error)            # 開始タグと終了タグが一致しません（2 行 … 文字目）
+    print(error.hint())     # 直し方
+    print(error.code)       # mismatched_tag
+    print(error.line, error.column, error.byte_offset)
+    print(error.to_dict())  # 文書の中身を含まないので、そのまま記録できます
+    print(error.snippet)    # 位置の前後の短い抜粋
 ```
+
+英語にするには、`expatjson.set_language("en")`、環境変数 `EXPATJSON_LANG=en`、コマンドの `--lang en` の
+どれかを使います。
 
 | 例外 | `code` | 原因 |
 |---|---|---|
-| `XMLSyntaxError` | `empty`、`syntax`、`mismatched_tag`、`unclosed`、`duplicate_attribute`、`undefined_entity`、`junk_after_document`、`invalid_character`、`misplaced_declaration` | XML の書き方の誤り |
+| `XMLSyntaxError` | `empty` `syntax` `mismatched_tag` `unclosed` `duplicate_attribute` `undefined_entity` `junk_after_document` `invalid_character` `misplaced_declaration` | XML の書き方の誤り |
 | `EncodingError` | `encoding` | 文字コードが不明、または一致しない |
 | `SizeLimitError` | `size` | `max_size`（初期値 20 MiB）より大きい |
 | `DepthLimitError` | `depth` | `max_depth`（初期値 200）より深い |
@@ -119,33 +178,60 @@ except expatjson.ExpatJsonError as error:
 高速版と Python 版は、組み込まれている Expat の版が違うことがあります。特殊な壊れ方をした入力では、
 エラーの種類や列が少し違う場合があります。
 
-## 環境変数
+## API リファレンス
 
-| 名前 | 効果 |
+| 関数 | 説明 |
+|---|---|
+| `parse(xml, *, max_size, max_depth, backend="auto")` | `str` / `bytes` / `bytearray` / `memoryview` を `dict` にする |
+| `to_json(xml, *, indent=None, ensure_ascii=False, ...)` | JSON 文字列にする |
+| `parse_file(path, ...)` | ファイルを読んで変換する |
+| `parse_gzip(data, ...)` | gzip を展開して変換する（展開後の大きさも `max_size` まで） |
+| `parse_gzip_base64(data, ...)` | Base64 を戻してから `parse_gzip` と同じ処理 |
+| `backend()` | 自動で使う解析部分（`"native"` か `"python"`） |
+| `as_list(value)` | `None` は空のリスト、単独の値は 1 件のリストにする |
+| `get_path(doc, *keys, default=None)` | 入れ子を安全にたどる |
+| `set_language("ja" / "en")` | エラーの表示の言語 |
+
+| 環境変数 | 効果 |
 |---|---|
 | `EXPATJSON_BACKEND=python` | 高速版を読み込まない |
 | `EXPATJSON_LANG=en` | エラーの説明を英語にする |
 | `EXPATJSON_PURE=1` | 高速版を作らずにビルドする |
 | `EXPATJSON_REQUIRE_NATIVE=1` | 高速版を作れないときはビルドを失敗にする |
 
-## 速さ
-
-`python bench/bench.py` で、お使いの環境の値を確かめられます。結果は文書と環境で変わります。
+## パフォーマンス
 
 Windows 10・Python 3.11 での実測です（生成した文書、7 回の中央値、同じ PC で別の処理も動いている状態）。
+結果は文書と環境で変わります。`python bench/bench.py` で確かめられます。
 
 | 解析する部品 | 1.5 KiB | 149 KiB | 3 MiB |
-|---|---|---|---|
-| expatjson (native) | 0.18 ms | 11.2 ms | 264 ms |
+|---|---:|---:|---:|
+| **expatjson (native)** | **0.18 ms** | **11.2 ms** | **264 ms** |
 | expatjson (Python) | 0.30 ms | 27.3 ms | 480 ms |
 | xmltodict 1.0.4 | 0.57 ms | 53.2 ms | 1064 ms |
+
+## 開発に参加する
+
+不具合の報告や提案は [Issues](https://github.com/solitary-coffee/expatjson/issues) へお願いします。
+
+```bash
+git clone https://github.com/solitary-coffee/expatjson.git
+cd expatjson
+pip install -e .
+python -m unittest discover -s tests -v
+```
+
+変更の記録は [CHANGELOG](https://github.com/solitary-coffee/expatjson/blob/main/CHANGELOG.md)、脆弱性の報告は
+[SECURITY](https://github.com/solitary-coffee/expatjson/blob/main/SECURITY.md) をご覧ください。
 
 ## お問い合わせ
 
 質問や不具合の報告は [GitHub の Issues](https://github.com/solitary-coffee/expatjson/issues) か、<kikukazu.kk0226@gmail.com> へお願いします。
-脆弱性は非公開で報告してください（[SECURITY.md](SECURITY.md)）。機密の文書は送らないでください。
+脆弱性は非公開で報告してください。機密の文書は送らないでください。
 
 ## ライセンス
 
-MIT © 孤独のコーヒー。[Expat](https://libexpat.github.io/)（MIT）を同梱しています（`third_party/expat/COPYING`）。
+[MIT License](https://github.com/solitary-coffee/expatjson/blob/main/LICENSE) © 孤独のコーヒー
+
+[Expat](https://libexpat.github.io/)（MIT）を同梱しています（`third_party/expat/COPYING`）。
 高速版は [pybind11](https://github.com/pybind/pybind11)（BSD-3-Clause）で作っています。
