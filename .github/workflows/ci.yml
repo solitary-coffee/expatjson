@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build and install with the native module
+        run: python -m pip install .
+        env:
+          EXPATJSON_REQUIRE_NATIVE: "1"
+      - name: Test
+        run: python -m unittest discover -s tests -v
+        env:
+          EXPATJSON_REQUIRE_NATIVE: "1"
+      - name: Test the pure Python mode
+        run: python -m unittest discover -s tests
+        env:
+          EXPATJSON_BACKEND: python

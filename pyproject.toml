@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=69", "wheel", "pybind11>=2.12"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "expatjson"
+version = "0.1.0"
+description = "Fast and safe XML to dict/JSON converter built on Expat, with a pure Python fallback"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "孤独のコーヒー" }]
+keywords = ["xml", "json", "expat", "parser", "converter"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: C++",
+  "Topic :: Text Processing :: Markup :: XML",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/solitary-coffee/expatjson"
+Issues = "https://github.com/solitary-coffee/expatjson/issues"
+
+[project.scripts]
+expatjson = "expatjson.__main__:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = ["expatjson"]
+license-files = ["LICENSE", "third_party/expat/COPYING"]
+
+[tool.cibuildwheel]
+build = "cp39-* cp310-* cp311-* cp312-* cp313-*"
+skip = "*-musllinux_i686 *_i686 *-win32 cp39-win_arm64 cp310-win_arm64"
+environment = { EXPATJSON_REQUIRE_NATIVE = "1" }
+test-command = "python -m unittest discover -s {project}/tests -v"
+test-environment = { EXPATJSON_REQUIRE_NATIVE = "1" }
