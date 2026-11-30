@@ -13,6 +13,8 @@ XML を Python の `dict` や JSON に変換するライブラリです。パー
 
 日本語 | [English](https://github.com/solitary-coffee/expatjson/blob/main/README.en.md)
 
+**ドキュメント:** <https://solitary-coffee.github.io/expatjson/>
+
 ```bash
 pip install expatjson
 ```

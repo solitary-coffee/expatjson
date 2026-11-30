@@ -24,6 +24,7 @@ dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/solitary-coffee/expatjson"
+Documentation = "https://solitary-coffee.github.io/expatjson/"
 Issues = "https://github.com/solitary-coffee/expatjson/issues"
 
 [project.scripts]

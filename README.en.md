@@ -13,6 +13,8 @@ No dependencies. Prebuilt wheels include a C++ extension, so you do not need a c
 
 [日本語](https://github.com/solitary-coffee/expatjson/blob/main/README.md) | English
 
+**Documentation:** <https://solitary-coffee.github.io/expatjson/en/>
+
 ```bash
 pip install expatjson
 ```

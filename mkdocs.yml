@@ -1,0 +1,88 @@
+site_name: expatjson
+site_description: XML を dict / JSON に変換する Python ライブラリ
+site_url: https://solitary-coffee.github.io/expatjson/
+site_author: 孤独のコーヒー
+repo_url: https://github.com/solitary-coffee/expatjson
+repo_name: solitary-coffee/expatjson
+edit_uri: edit/main/docs/
+copyright: "&copy; 2026 孤独のコーヒー（MIT License）"
+exclude_docs: |
+  requirements.txt
+
+theme:
+  name: material
+  language: ja
+  font: false
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: brown
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: 暗い配色にする
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: brown
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: 明るい配色にする
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: ja
+          default: true
+          name: 日本語
+          build: true
+        - locale: en
+          name: English
+          build: true
+          site_description: XML to dict and JSON converter for Python
+          nav_translations:
+            ホーム: Home
+            インストール: Installation
+            使い方: Usage
+            変換の規則: Conversion rules
+            エラー処理: Error handling
+            API リファレンス: API reference
+            変更履歴: Changelog
+            お問い合わせ: Contact
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+
+nav:
+  - ホーム: index.md
+  - インストール: install.md
+  - 使い方: usage.md
+  - 変換の規則: conversion.md
+  - エラー処理: errors.md
+  - API リファレンス: api.md
+  - 変更履歴: changelog.md
+  - お問い合わせ: contact.md

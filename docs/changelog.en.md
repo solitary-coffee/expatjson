@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.1.0
+
+First release.
+
+- XML to dict / JSON (pure Python, with an optional C++ extension)
+- `backend` argument and `--backend` option to choose the parser
+- Error messages in Japanese (default) and English
+- DTDs and entity declarations rejected; size and depth limits
+- Prebuilt wheels for Python 3.9 - 3.14
