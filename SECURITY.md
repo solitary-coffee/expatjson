@@ -1,14 +1,14 @@
 # セキュリティ
 
-脆弱性は、GitHub の「Report a vulnerability」（Security タブ）から非公開で報告してください。
-実際の文書や機密の文書は添付せず、作り直した最小の例を送ってください。
+脆弱性を見つけた場合は、公開の Issue には書かず、GitHub の Security タブにある「Report a vulnerability」から
+報告してください。実際のデータは添付せず、再現できる最小の例を送ってください。
 
-初期設定で DOCTYPE と実体の宣言を拒否し、入力の大きさと入れ子の深さに上限があります。
-同梱している Expat の版は `third_party/expat/VERSION` にあります。Expat の安全性の修正が出たら更新します。
+expatjson は DTD と実体宣言を受け付けず、入力サイズと要素の階層に上限を設けています。
+同梱している Expat のバージョンは `third_party/expat/VERSION` に記載しています。
 
-お問い合わせ: <kikukazu.kk0226@gmail.com>
+連絡先: <kikukazu.kk0226@gmail.com>
 
 ---
 
-Please report vulnerabilities privately through GitHub "Report a vulnerability". Do not include real or
-confidential documents.
+To report a vulnerability, please use "Report a vulnerability" on the Security tab instead of a public issue.
+Attach a minimal reproducing example, not real data.

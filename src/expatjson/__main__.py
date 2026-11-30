@@ -12,13 +12,13 @@ from . import (DEFAULT_MAX_DEPTH, DEFAULT_MAX_SIZE, ExpatJsonError, __version__,
 def main(argv: "list[str] | None" = None) -> int:
     parser = argparse.ArgumentParser(prog="expatjson", description="XML を JSON に変換します。")
     parser.add_argument("input", help="XML ファイル（'-' は標準入力）")
-    parser.add_argument("-o", "--output", help="出力先のファイル（省略すると標準出力）")
-    parser.add_argument("--indent", type=int, help="字下げの幅")
-    parser.add_argument("--max-size", type=int, default=DEFAULT_MAX_SIZE, help="読み込む大きさの上限（バイト）")
-    parser.add_argument("--max-depth", type=int, default=DEFAULT_MAX_DEPTH, help="要素の入れ子の上限")
+    parser.add_argument("-o", "--output", help="出力ファイル（省略時は標準出力）")
+    parser.add_argument("--indent", type=int, help="インデント幅")
+    parser.add_argument("--max-size", type=int, default=DEFAULT_MAX_SIZE, help="入力サイズの上限（バイト）")
+    parser.add_argument("--max-depth", type=int, default=DEFAULT_MAX_DEPTH, help="要素の階層の上限")
     parser.add_argument("--backend", choices=("auto", "native", "python"), default="auto",
-                        help="解析に使う版（native は高速版を強制し、使えなければエラー）")
-    parser.add_argument("--lang", choices=("ja", "en"), help="エラーの説明の言語（初期設定は日本語）")
+                        help="使うパーサー（native はネイティブ拡張を必須にする）")
+    parser.add_argument("--lang", choices=("ja", "en"), help="エラーメッセージの言語（既定は ja）")
     parser.add_argument("--version", action="version", version=f"expatjson {__version__} ({backend()})")
     args = parser.parse_args(argv)
     if args.lang:

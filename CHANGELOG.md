@@ -2,6 +2,10 @@
 
 ## 0.1.0
 
-- 最初の版。Python 版の解析、任意の高速版（ネイティブ）、日本語（初期設定）と英語のエラー、安全のための上限。
-- Python 3.9〜3.14 向けのビルド済み版。
-- `backend="native"`（`--backend native`）で高速版を強制。使えない場合は `BackendUnavailableError`。
+最初のリリースです。
+
+- XML を dict / JSON に変換（Python 実装と、任意の C++ 拡張）
+- `backend` 引数と `--backend` オプションで、使うパーサーを指定可能
+- 日本語（既定）と英語のエラーメッセージ
+- DTD と実体宣言の拒否、入力サイズと階層の上限
+- Python 3.9〜3.14 向けのビルド済み wheel

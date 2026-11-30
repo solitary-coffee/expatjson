@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "expatjson"
 version = "0.1.0"
-description = "速くて安全な XML → dict / JSON 変換（Expat。Python だけでも動く）/ Fast and safe XML to dict/JSON converter"
+description = "XML を dict / JSON に変換するライブラリ / XML to dict and JSON converter based on Expat"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }

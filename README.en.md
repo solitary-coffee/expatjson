@@ -6,8 +6,8 @@
 [![CI](https://github.com/solitary-coffee/expatjson/actions/workflows/ci.yml/badge.svg)](https://github.com/solitary-coffee/expatjson/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/solitary-coffee/expatjson/blob/main/LICENSE)
 
-**A fast and safe library that converts XML to a Python `dict` or JSON.**
-No dependencies. Prebuilt native (C++) wheels, so no compiler is needed.
+Convert XML to a Python `dict` or to JSON. Parsing is done by Expat.
+No dependencies. Prebuilt wheels include a C++ extension, so you do not need a compiler.
 
 [日本語](https://github.com/solitary-coffee/expatjson/blob/main/README.md) | English
 
@@ -33,11 +33,11 @@ pip install expatjson
 
 ## Features
 
-- **Fast**: the native accelerator is used automatically.
-- **No dependencies**: only the standard library's Expat. The pure Python parser gives the same results.
-- **Safe by default**: DTDs and entity declarations are rejected; size and depth are limited.
-- **Helpful errors**: line, column, error code and a hint, in Japanese (default) or English.
-- **Familiar shape**: attributes are `@name`, text is `#text`, repeated elements become lists.
+- Uses the C++ extension when available, otherwise a pure Python implementation.
+- Needs only the standard library.
+- Rejects DTDs and entity declarations, and limits input size and nesting depth.
+- Errors carry a line, column and error code, with messages in Japanese (default) or English.
+- Attributes become `@name`, text becomes `#text`, repeated elements become lists.
 
 ## Performance
 
@@ -65,13 +65,13 @@ Python 3.9 or later. Prebuilt native wheels are available for:
 | macOS | Intel, Apple silicon | 3.9 – 3.14 |
 
 ```bash
-python -c "import expatjson; print(expatjson.backend())"   # "native" = accelerator in use
+python -c "import expatjson; print(expatjson.backend())"   # native or python
 ```
 
 <details>
-<summary>It prints <code>python</code> (build the accelerator yourself)</summary>
+<summary>It prints <code>python</code> (build the C++ extension)</summary>
 
-Other platforms use the pure Python parser. To build the accelerator, install a C++ compiler and reinstall.
+Other platforms use the pure Python parser. To use the C++ extension, install a C++ compiler and reinstall.
 
 | OS | Compiler |
 |---|---|
@@ -138,11 +138,14 @@ cat data.xml | python -m expatjson - --lang en
 
 The `backend` argument selects the parser. It also works with `to_json`, `parse_file` and `parse_gzip`.
 
-| Value | Behaviour | Use it when |
-|---|---|---|
-| `backend="auto"` (default) | native if available, otherwise Python | normal use |
-| `backend="native"` | **force the native module**; raises `BackendUnavailableError` if missing | speed is required and a silent fallback is not acceptable |
-| `backend="python"` | **force pure Python** | comparing behaviour, troubleshooting |
+| Value | Behaviour |
+|---|---|
+| `"auto"` (default) | use the C++ extension if present, otherwise Python |
+| `"native"` | require the C++ extension; raise `BackendUnavailableError` if it cannot be loaded |
+| `"python"` | always use the Python implementation |
+
+Use `"native"` when a silent fallback is not acceptable, and `"python"` to compare behaviour or to narrow down a
+problem.
 
 ```python
 doc = expatjson.parse("<a>1</a>", backend="python")
@@ -154,9 +157,9 @@ except expatjson.BackendUnavailableError as error:
 ```
 
 ```bash
-expatjson data.xml --backend native              # force the native module
+expatjson data.xml --backend native              # require the C++ extension
 expatjson data.xml --backend python              # force pure Python
-EXPATJSON_BACKEND=python python your_app.py      # never load the native module
+EXPATJSON_BACKEND=python python your_app.py      # never load the C++ extension
 ```
 
 ## Conversion rules
@@ -275,7 +278,7 @@ load("<!DOCTYPE a><a/>")
 try:
     expatjson.parse("<a>\n  <b></c>\n</a>")
 except expatjson.ExpatJsonError as error:
-    print(error)              # Mismatched tag at line 2, column 8
+    print(error)              # Mismatched tag (line 2, column 8)
     print(error.hint())
     print(error.code)         # mismatched_tag
     print(error.line)         # 2
@@ -355,10 +358,10 @@ slightly.
 
 | Environment variable | Effect |
 |---|---|
-| `EXPATJSON_BACKEND=python` | do not load the native module |
+| `EXPATJSON_BACKEND=python` | do not load the C++ extension |
 | `EXPATJSON_LANG=en` | English error messages |
-| `EXPATJSON_PURE=1` | build without the native module |
-| `EXPATJSON_REQUIRE_NATIVE=1` | fail the build if the native module cannot be built |
+| `EXPATJSON_PURE=1` | do not build the C++ extension |
+| `EXPATJSON_REQUIRE_NATIVE=1` | fail if the C++ extension cannot be built |
 
 ## Contributing
 
@@ -382,5 +385,5 @@ documents.
 
 [MIT License](https://github.com/solitary-coffee/expatjson/blob/main/LICENSE) © 孤独のコーヒー
 
-Bundles [Expat](https://libexpat.github.io/) (MIT), see `third_party/expat/COPYING`. The native module is built
+Bundles [Expat](https://libexpat.github.io/) (MIT), see `third_party/expat/COPYING`. The C++ extension is built
 with [pybind11](https://github.com/pybind/pybind11) (BSD-3-Clause).

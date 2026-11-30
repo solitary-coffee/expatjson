@@ -1,4 +1,4 @@
-"""expatjson: convert XML to dict / JSON quickly and safely.
+"""expatjson: XML to dict / JSON converter built on Expat.
 
 Works with the Python standard library only. When the prebuilt native module is
 available it is used automatically and produces the same results.
