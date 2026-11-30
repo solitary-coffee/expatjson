@@ -1,9 +1,9 @@
 # Changelog
 
-## 0.1.2
+## 1.0.0
 
-- Development status is now Production/Stable.
-- Monthly downloads shown in the README. No change in behaviour.
+- First stable release (Production/Stable).
+- Monthly downloads shown in the README. Behaviour is the same as 0.1.x.
 
 ## 0.1.1
 
