@@ -160,13 +160,16 @@ class ErrorTest(unittest.TestCase):
             xj.parse("<a/>", backend="other")
 
     def test_language(self):
+        with self.assertRaises(xj.ExpatJsonError) as caught:
+            xj.parse("<a>")
+        error = caught.exception
+        if os.environ.get("EXPATJSON_LANG", "ja") == "ja":
+            self.assertIn("行", str(error))       # 初期設定は日本語
         try:
-            xj.set_language("ja")
-            with self.assertRaises(xj.ExpatJsonError) as caught:
-                xj.parse("<a>")
-            self.assertIn("行", str(caught.exception))
-        finally:
             xj.set_language("en")
+            self.assertIn("line", str(error))
+        finally:
+            xj.set_language("ja")
 
 
 class AgreementTest(unittest.TestCase):

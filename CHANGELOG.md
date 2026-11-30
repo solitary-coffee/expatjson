@@ -1,6 +1,6 @@
-# Changelog
+# 変更履歴
 
 ## 0.1.0
 
-- First release: pure Python parser, optional native accelerator, bilingual errors, safety limits.
-- Prebuilt wheels for Python 3.9 - 3.14.
+- 最初の版。Python 版の解析、任意の高速版（ネイティブ）、日本語（初期設定）と英語のエラー、安全のための上限。
+- Python 3.9〜3.14 向けのビルド済み版。

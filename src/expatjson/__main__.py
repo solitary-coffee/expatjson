@@ -1,4 +1,4 @@
-"""Command line: ``python -m expatjson input.xml [-o output.json] [--indent 2] [--lang ja]``."""
+"""コマンド: ``python -m expatjson input.xml [-o output.json] [--indent 2] [--lang en]``."""
 from __future__ import annotations
 
 import argparse
@@ -9,12 +9,12 @@ from . import ExpatJsonError, __version__, backend, parse, parse_file, set_langu
 
 
 def main(argv: "list[str] | None" = None) -> int:
-    parser = argparse.ArgumentParser(prog="expatjson", description="Convert XML to JSON.")
-    parser.add_argument("input", help="XML file, or '-' for standard input")
-    parser.add_argument("-o", "--output", help="output file (default: standard output)")
-    parser.add_argument("--indent", type=int)
-    parser.add_argument("--max-size", type=int, default=DEFAULT_MAX_SIZE)
-    parser.add_argument("--lang", choices=("en", "ja"))
+    parser = argparse.ArgumentParser(prog="expatjson", description="XML を JSON に変換します。")
+    parser.add_argument("input", help="XML ファイル（'-' は標準入力）")
+    parser.add_argument("-o", "--output", help="出力先のファイル（省略すると標準出力）")
+    parser.add_argument("--indent", type=int, help="字下げの幅")
+    parser.add_argument("--max-size", type=int, default=DEFAULT_MAX_SIZE, help="読み込む大きさの上限（バイト）")
+    parser.add_argument("--lang", choices=("ja", "en"), help="エラーの説明の言語（初期設定は日本語）")
     parser.add_argument("--version", action="version", version=f"expatjson {__version__} ({backend()})")
     args = parser.parse_args(argv)
     if args.lang:

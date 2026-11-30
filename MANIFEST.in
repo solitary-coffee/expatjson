@@ -1,4 +1,4 @@
-include LICENSE README.md README.ja.md CHANGELOG.md SECURITY.md
+include LICENSE README.md README.en.md CHANGELOG.md SECURITY.md
 recursive-include src/native *.cpp *.h
 recursive-include third_party/expat *.c *.h COPYING VERSION
 recursive-include tests *.py

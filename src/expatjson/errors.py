@@ -11,13 +11,13 @@ __all__ = [
 ]
 
 _LANGUAGES = ("en", "ja")
-_language = os.environ.get("EXPATJSON_LANG", "en")
+_language = os.environ.get("EXPATJSON_LANG", "ja")
 if _language not in _LANGUAGES:
-    _language = "en"
+    _language = "ja"
 
 
 def set_language(language: str) -> None:
-    """Choose the language of ``str(error)``: ``"en"`` or ``"ja"``."""
+    """エラーの説明の言語を選ぶ（``"ja"``（初期設定）か ``"en"``）。 Choose the language of ``str(error)``."""
     global _language
     if language not in _LANGUAGES:
         raise ValueError("language must be 'en' or 'ja'")
