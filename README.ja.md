@@ -22,9 +22,9 @@ XML を Python の `dict` や JSON に変換します。速く、初期設定で
 
 | OS | CPU | Python |
 |---|---|---|
-| Windows | x86-64、ARM64（3.11 以降） | 3.9〜3.13 |
-| Linux（glibc・musl） | x86-64、ARM64 | 3.9〜3.13 |
-| macOS | Intel、Apple シリコン | 3.9〜3.13 |
+| Windows | x86-64、ARM64（3.11 以降） | 3.9〜3.14 |
+| Linux（glibc・musl） | x86-64、ARM64 | 3.9〜3.14 |
+| macOS | Intel、Apple シリコン | 3.9〜3.14 |
 
 wheel は [Wheels の CI](https://github.com/solitary-coffee/expatjson/actions/workflows/wheels.yml) で作って試験します。配布している正確な
 ファイルは、各リリースを確認してください。ほかの環境では、自動で Python 版を使います。

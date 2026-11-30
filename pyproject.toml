@@ -16,6 +16,7 @@ classifiers = [
   "Intended Audience :: Developers",
   "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.14",
   "Programming Language :: C++",
   "Topic :: Text Processing :: Markup :: XML",
 ]
@@ -34,8 +35,8 @@ packages = ["expatjson"]
 license-files = ["LICENSE", "third_party/expat/COPYING"]
 
 [tool.cibuildwheel]
-build = "cp39-* cp310-* cp311-* cp312-* cp313-*"
-skip = "*-musllinux_i686 *_i686 *-win32 cp39-win_arm64 cp310-win_arm64"
+build = "cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*"
+skip = "*-musllinux_i686 *_i686 *-win32 cp39-win_arm64 cp310-win_arm64 cp3??t-*"
 environment = { EXPATJSON_REQUIRE_NATIVE = "1" }
 test-command = "python -m unittest discover -s {project}/tests -v"
 test-environment = { EXPATJSON_REQUIRE_NATIVE = "1" }

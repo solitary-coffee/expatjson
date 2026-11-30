@@ -22,9 +22,9 @@ Convert XML to a Python `dict` or to JSON. Fast, safe by default, and **only Pyt
 
 | OS | CPU | Python |
 |---|---|---|
-| Windows | x86-64, ARM64 (3.11+) | 3.9 – 3.13 |
-| Linux (glibc, musl) | x86-64, ARM64 | 3.9 – 3.13 |
-| macOS | Intel, Apple silicon | 3.9 – 3.13 |
+| Windows | x86-64, ARM64 (3.11+) | 3.9 – 3.14 |
+| Linux (glibc, musl) | x86-64, ARM64 | 3.9 – 3.14 |
+| macOS | Intel, Apple silicon | 3.9 – 3.14 |
 
 Wheels are built and tested by the [Wheels workflow](https://github.com/solitary-coffee/expatjson/actions/workflows/wheels.yml); a release lists
 the exact files. On any other platform the pure Python parser is used automatically.
