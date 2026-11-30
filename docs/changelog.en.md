@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Shorter README; details moved to the documentation site. No change in behaviour since 0.1.0.
+
 ## 0.1.0
 
 First release.

@@ -21,7 +21,7 @@ from .errors import (BackendUnavailableError, CompressionError, DepthLimitError,
                      ForbiddenXMLError, InputTypeError, SizeLimitError, XMLSyntaxError, code_for_expat,
                      set_language)
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __author__ = "孤独のコーヒー"
 __all__ = [
     "parse", "parse_file", "parse_gzip", "parse_gzip_base64", "to_json", "backend", "as_list", "get_path",
