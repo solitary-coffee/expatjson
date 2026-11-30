@@ -4,6 +4,7 @@ import gzip
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -92,6 +93,25 @@ class ShapeTest(unittest.TestCase):
             self.assertEqual(xj.parse_file(path), document)
             done = subprocess.run([sys.executable, "-m", "expatjson", path], capture_output=True, check=True)
             self.assertEqual(json.loads(done.stdout), document)
+
+
+class BadgeTest(unittest.TestCase):
+    """README の版のバッジは、URL に版番号を入れる（入れないと、公開後も古い版の画像が残る）。"""
+
+    def test_badge_urls_carry_the_current_version(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        project = os.path.join(root, "pyproject.toml")
+        if not os.path.exists(os.path.join(root, "README.md")) or not os.path.exists(project):
+            self.skipTest("source tree only")
+        with open(project, encoding="utf-8") as stream:
+            version = re.search(r'^version = "([^"]+)"', stream.read(), re.M).group(1)
+        for name in ("README.md", "README.en.md", "docs/index.md", "docs/index.en.md"):
+            path = os.path.join(root, name)
+            if not os.path.exists(path):
+                continue
+            with open(path, encoding="utf-8") as stream:
+                found = re.findall(r"img\.shields\.io/pypi/[^)]*?[?&]v=([0-9.]+)", stream.read())
+            self.assertEqual(found, [version] * 3, name)
 
 
 class ErrorTest(unittest.TestCase):
