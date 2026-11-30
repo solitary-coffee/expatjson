@@ -1,6 +1,7 @@
 # expatjson
 
 [![PyPI](https://img.shields.io/pypi/v/expatjson.svg?cacheSeconds=3600)](https://pypi.org/project/expatjson/)
+[![Downloads](https://img.shields.io/pypi/dm/expatjson?cacheSeconds=3600)](https://pypistats.org/packages/expatjson)
 [![Python](https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-3776AB?logo=python&logoColor=white)](https://pypi.org/project/expatjson/#files)
 [![OS](https://img.shields.io/badge/os-Windows%20%7C%20Linux%20%7C%20macOS-555555)](https://pypi.org/project/expatjson/#files)
 [![Arch](https://img.shields.io/badge/arch-x86--64%20%7C%20ARM64-555555)](https://pypi.org/project/expatjson/#files)
